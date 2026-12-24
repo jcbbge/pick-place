@@ -53,17 +53,12 @@ export async function serveFixtures(port = 0, directory = 'fixtures') {
         'consumer runtimes'
       )
     const server = await preview(config)
+    server.httpServer.once('close', clean)
     const bound = server.httpServer.address().port
     return {
       port: bound,
       base: 'http://127.0.0.1:' + bound,
-      async close() {
-        try {
-          await server.close()
-        } finally {
-          clean()
-        }
-      },
+      close: () => server.close(),
     }
   } catch (e) {
     clean()
