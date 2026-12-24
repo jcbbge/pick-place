@@ -148,9 +148,11 @@ try {
       )
       el.scrollTop++
     }
+    document.activeElement.click()
+    el.scrollTop++
     return el.scrollTop - before
   })
-  assert.equal(residual, 5)
+  assert.equal(residual, 6)
   assert.equal(await lists.first().getAttribute('data-status'), 'idle')
   assert.equal(await ghost.count(), 0)
   await clean()

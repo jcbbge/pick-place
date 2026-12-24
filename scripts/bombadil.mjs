@@ -150,6 +150,7 @@ async function explore(name, port) {
     time: values.time,
     code,
     archiveSha256: process.env.PICK_PLACE_ARCHIVE_SHA256,
+    solidPeer: process.env.PICK_PLACE_SOLID_PEER,
     ...stats,
     gaps,
     ok,
@@ -159,8 +160,13 @@ async function explore(name, port) {
   writeFileSync(join(out, 'results.json'), JSON.stringify(results, null, 2) + '\n')
   if (!ok) {
     console.error(tail)
+    const command = result.solidPeer
+      ? 'SOLID_PEER=' + result.solidPeer + ' bun run consumer:check --bombadil'
+      : 'bun run bombadil'
     console.error(
-      'Replay with bun run bombadil --port ' +
+      'Replay with ' +
+        command +
+        ' --port ' +
         port +
         ' --reproduce ' +
         JSON.stringify(values.reproduce ?? trace) +

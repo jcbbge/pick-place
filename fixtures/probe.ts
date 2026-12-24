@@ -62,7 +62,8 @@ export function instrument(root: HTMLElement) {
       if (key === 'Tab') return
       // A grip can retain focus after an outer scroll has taken the entire list out
       // of view. A key delivered there cannot start another pick or stop that scroll.
-      if (outer && grip && key && data.status === 'idle') {
+      const keyboard = key || (event.type === 'click' && (event as MouseEvent).detail === 0)
+      if (outer && grip && keyboard && data.status === 'idle') {
         const bounds = outer.getBoundingClientRect()
         const box = port.getBoundingClientRect()
         if (box.bottom <= bounds.top || box.top >= bounds.bottom) return

@@ -181,6 +181,11 @@ try {
   }
   const explore = process.argv.indexOf('--bombadil')
   if (explore > 0) {
+    cpSync('fixtures', join(dir, 'fixtures'), {
+      recursive: true,
+      filter: (file) => !/(?:^|\/)(node_modules|dist|\.vite)$/.test(file),
+    })
+    cpSync('bombadil/audit.ts', join(dir, 'bombadil/audit.ts'))
     const script = new URL('./bombadil.mjs', import.meta.url)
     execFileSync(
       process.execPath,
@@ -190,8 +195,10 @@ try {
         stdio: 'inherit',
         env: {
           ...process.env,
+          PICK_PLACE_CONSUMER: dir,
           PICK_PLACE_INSTALLED: join(dir, 'node_modules', name),
           PICK_PLACE_ARCHIVE_SHA256: sha256,
+          PICK_PLACE_SOLID_PEER: peer,
         },
       }
     )
