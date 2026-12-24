@@ -87,11 +87,11 @@ Create a controller under a Solid owner. Use stable, unique string or number key
 | Shift + arrow or Shift + j / k while picking | Visit another grip without changing the destination. Use Shift + Enter to include or remove it. |
 | Escape on a grip or Cancel | Restore the original order and clear the preview. |
 
-Keyboard handling is local to grips. On a native button, Space picks or activates the selected grip on key release. Text editing, composition and shortcuts with Ctrl, Alt or Meta stay with the app. Each list has one roving tab stop. The grip's `aria-pressed` reflects explicit picks. Starting another list's pick interrupts the first. Supply `getLabel` for announcements and override individual `messages` formatters as needed.
+Keyboard handling is local to grips. On a native button, Space picks or activates the selected grip on key release. Text editing, composition and shortcuts with Ctrl, Alt or Meta stay with the app. Each list has one roving tab stop. Disabled grips and structural rows without a grip are skipped. The grip's `aria-pressed` reflects explicit picks. Starting another list's pick interrupts the first. Supply `getLabel` for announcements and override individual `messages` formatters as needed.
 
 ## Scrolling and layout
 
-Pass `scrollContainer` as a getter for the actual scrollable element. Omit it for a document-scrolled list. Put siblings outside the scroller. The controller intersects the row span, scroller, clipping ancestors and visible viewport. It repositions a fixed, inert ghost after layout changes and cancels if the list leaves view. The component does not need an overflow threshold. A short list responds to wheel and touch input while picked.
+Pass `scrollContainer` as a getter for the actual scrollable element. Omit it for a document-scrolled list or return the document's scrolling element. Put siblings outside the scroller. The controller intersects the row span, scroller, clipping ancestors and visible viewport. It repositions a fixed, inert ghost after layout changes and cancels if the list leaves view. The component does not need an overflow threshold. A short list responds to wheel and touch input while picked.
 
 Set `orientation: 'horizontal'` for a left-to-right strip. Supply `viewportBounds: () => ({ start, end })` in viewport CSS pixels to exclude overlays such as a pinned column. Use left and right coordinates for horizontal movement and top and bottom for vertical movement. Oversized selections are clipped to the visible span.
 

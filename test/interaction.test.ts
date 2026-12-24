@@ -392,6 +392,22 @@ test('modified native clicks do not pick or place a grip', () => {
   expect(operations).toHaveLength(0)
 })
 
+test('the roving stop skips structural rows without a grip', () => {
+  const { pp, rows, setItems, container, press } = setup()
+  const separator = document.createElement('div')
+  container.prepend(separator)
+  pp.item('divider')(separator)
+  setItems(['divider', 'a', 'b', 'c', 'd'])
+  flush()
+  expect(rows.map((r) => r.handle.tabindex)).toEqual([0, -1, -1, -1])
+  rows[2]!.button.focus()
+  press(2, 'Home')
+  expect(document.activeElement).toBe(rows[0]!.button)
+  rows[1]!.button.focus()
+  flush()
+  expect(rows.map((r) => r.handle.tabindex)).toEqual([-1, 0, -1, -1])
+})
+
 test('the tab stop follows a dynamically disabled handle', async () => {
   const { rows } = setup()
   const [first, second, third] = rows

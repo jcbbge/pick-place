@@ -11,7 +11,7 @@ import { createPreview } from './preview.js'
 import { settlePlacement } from './settlement.js'
 import { bindViewport } from './viewport.js'
 import { mountGhost } from './ghost.js'
-import { revealRows } from './containment.js'
+import { normalizeScroller, revealRows } from './containment.js'
 import {
   bindItemElement,
   clearListeners,
@@ -216,7 +216,7 @@ export function createPickPlaceController<T, K extends Key, Op extends ReorderOp
     if (connectedElements(registry, key).length === 0) return false
 
     token += 1
-    container = options.scrollContainer?.() ?? null
+    container = normalizeScroller(options.scrollContainer?.())
     snapshot = [...current]
     keys = nextKeys
     picked = [key]
@@ -407,7 +407,7 @@ export function createPickPlaceController<T, K extends Key, Op extends ReorderOp
     chooseRow,
     focus: focusGhost,
     reveal: (key) => {
-      const port = options.scrollContainer?.() ?? null
+      const port = normalizeScroller(options.scrollContainer?.())
       revealRows(connectedElements(registry, key), port, horizontal, options.viewportBounds?.())
       if (status === 'picking') layout.acknowledge()
     },

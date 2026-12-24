@@ -3,6 +3,10 @@ import { scrollBy, scrollOffset, unionRect } from './geometry.js'
 
 export type Bounds = { start: number; end: number }
 
+export function normalizeScroller(element: HTMLElement | null | undefined) {
+  return element && element !== element.ownerDocument.scrollingElement ? element : null
+}
+
 function innerBox(el: HTMLElement, horizontal: boolean): Bounds {
   const rect = el.getBoundingClientRect()
   const start = horizontal ? rect.left + el.clientLeft : rect.top + el.clientTop

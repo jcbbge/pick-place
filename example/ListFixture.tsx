@@ -16,7 +16,12 @@ export function ListFixture(props: { title: string; initial: Row[]; container: b
     items,
     getKey: (row: Row) => row.id,
     getLabel: (row: Row) => row.label,
-    scrollContainer: () => (props.container ? scroller : undefined),
+    scrollContainer: () =>
+      props.container
+        ? scroller
+        : new URLSearchParams(location.search).has('scrolling-element')
+          ? (document.scrollingElement as HTMLElement | null)
+          : undefined,
     onReorder: (op) => makeOnReorder(setItems, mode(), () => setSaves((n) => n + 1))(op),
   })
 

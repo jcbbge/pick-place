@@ -211,6 +211,18 @@ export async function checkExamples(base) {
       assert.equal(await saves(), 1)
       assert.ok(await focused(grips().first()))
     })
+    await check('explicit document scroller', 'window&scrolling-element', async (before) => {
+      await grips().nth(12).click()
+      assert.ok(await page.evaluate(() => window.scrollY > 0))
+      assert.equal(await ghost.count(), 1)
+      const top = (await ghost.boundingBox()).y
+      await page.evaluate(() => scrollBy(0, 260))
+      await page.waitForSelector('[data-pick-place=displaced]')
+      assert.ok(Math.abs((await ghost.boundingBox()).y - top) <= 1)
+      await key('Enter')
+      assert.notEqual((await labels())[12], before[12])
+      assert.equal(await saves(), 1)
+    })
     await check('window', 'window', async (before) => {
       await grips().first().click()
       const top = (await ghost.boundingBox()).y

@@ -31,16 +31,28 @@ export function createHandles<K>(host: HandleHost<K>): (key: K) => PickPlaceHand
   const changed = () => invalidate((n) => n + 1)
   const attributes =
     typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(changed)
-  onCleanup(() => attributes?.disconnect())
+  let queued = false
+  let disposed = false
+  const registered = () => {
+    if (queued) return
+    queued = true
+    queueMicrotask(() => {
+      queued = false
+      if (!disposed) changed()
+    })
+  }
+  onCleanup(() => {
+    disposed = true
+    attributes?.disconnect()
+  })
   const tabStop = createMemo(() => {
     revision()
     const keys = host.keys()
     const last = stop()
-    if (last && keys.includes(last.key) && !disabled(last.key)) return last.key
+    const available = (key: K) => (!host.handles.size || host.handles.has(key)) && !disabled(key)
+    if (last && keys.includes(last.key) && available(last.key)) return last.key
     const candidate = keys[Math.min(last?.index ?? 0, keys.length - 1)]
-    return candidate !== undefined && !disabled(candidate)
-      ? candidate
-      : keys.find((key) => !disabled(key))
+    return candidate !== undefined && available(candidate) ? candidate : keys.find(available)
   })
 
   function moveFocus(from: K, delta: number) {
@@ -134,10 +146,10 @@ export function createHandles<K>(host: HandleHost<K>): (key: K) => PickPlaceHand
       return host.pressed(key) ? 'active' : ''
     },
     ref: (el) => {
-      const before = disabled(key)
+      if (host.handles.get(key) === el) return
       host.handles.set(key, el)
       attributes?.observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] })
-      if (disabled(key) !== before) changed()
+      registered()
     },
   })
 }
