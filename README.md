@@ -6,9 +6,9 @@ The root export is a headless Solid 2.0 controller. It manages selection, focus,
 
 ## Installation
 
-The source is public at [jcbbge/pick-place](https://github.com/jcbbge/pick-place). The versioned npm package is private on GitHub Packages. Use an account authorized for the organization and [authenticate with the registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry). Keep credentials in your user configuration or CI secret store.
+The source is public at [jcbbge/pick-place](https://github.com/jcbbge/pick-place). The release target is a private package on GitHub Packages. Use an account authorized for the organization and [authenticate with the registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry). Keep credentials in your user configuration or CI secret store.
 
-Add the following scope mapping to the consuming project’s `.npmrc`.
+After publication, add this scope mapping to the consuming project’s `.npmrc` and install the pinned version.
 
 ```ini
 @infinity-hospitality:registry=https://npm.pkg.github.com
@@ -35,8 +35,8 @@ export function ReadingOrder() {
   ])
   const move = createPickPlace({
     items: books,
-    getKey: book => book.id,
-    getLabel: book => book.title,
+    getKey: (book) => book.id,
+    getLabel: (book) => book.title,
     scrollContainer: () => port,
     onReorder(op) {
       setBooks(op.items)
@@ -47,14 +47,16 @@ export function ReadingOrder() {
     <>
       <div ref={port} tabindex="-1" style={{ 'max-height': '20rem', overflow: 'auto' }}>
         <ol>
-          <For each={books()} keyed={book => book.id}>
-            {book => (
+          <For each={books()} keyed={(book) => book.id}>
+            {(book) => (
               <li ref={move.item(book().id)}>
                 <button
                   type="button"
                   {...move.handle(book().id)}
                   aria-label={'Move ' + book().title}
-                >Move</button>
+                >
+                  Move
+                </button>
                 {book().title}
               </li>
             )}
@@ -62,9 +64,15 @@ export function ReadingOrder() {
         </ol>
       </div>
       <Show when={move.status() === 'picking'}>
-        <output>{move.destination()! + 1} of {move.destinationCount()}</output>
-        <button type="button" onClick={move.cancel}>Cancel</button>
-        <button type="button" onClick={move.place}>Place</button>
+        <output>
+          {move.destination()! + 1} of {move.destinationCount()}
+        </output>
+        <button type="button" onClick={move.cancel}>
+          Cancel
+        </button>
+        <button type="button" onClick={move.place}>
+          Place
+        </button>
       </Show>
     </>
   )
@@ -75,17 +83,17 @@ Create a controller under a Solid owner. Use stable, unique string or number key
 
 ## Controls
 
-| Action | Result |
-| --- | --- |
-| Click a grip, Enter or Space | Pick. Activate the picked grip again, press Enter or Space on a grip, or use Place to commit. |
-| Click a row body or a different grip | Choose a destination without saving. |
-| Scroll or swipe over the list | Move the destination under the ghost. Short lists and scroll limits step between available slots. |
-| Up / Down, or Left / Right in a horizontal list | Move focus when idle and the destination while picking. |
-| j / k | Next / previous on either axis. |
-| Home / End | First / last focusable grip or available destination. |
-| Shift + Enter | Toggle the focused key. Removing the last key cancels. |
-| Shift + arrow or Shift + j / k while picking | Visit another grip without changing the destination. Use Shift + Enter to include or remove it. |
-| Escape on a grip or Cancel | Restore the original order and clear the preview. |
+| Action                                          | Result                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Click a grip, Enter or Space                    | Pick. Activate the picked grip again, press Enter or Space on a grip, or use Place to commit.     |
+| Click a row body or a different grip            | Choose a destination without saving.                                                              |
+| Scroll or swipe over the list                   | Move the destination under the ghost. Short lists and scroll limits step between available slots. |
+| Up / Down, or Left / Right in a horizontal list | Move focus when idle and the destination while picking.                                           |
+| j / k                                           | Next / previous on either axis.                                                                   |
+| Home / End                                      | First / last focusable grip or available destination.                                             |
+| Shift + Enter                                   | Toggle the focused key. Removing the last key cancels.                                            |
+| Shift + arrow or Shift + j / k while picking    | Visit another grip without changing the destination. Use Shift + Enter to include or remove it.   |
+| Escape on a grip or Cancel                      | Restore the original order and clear the preview.                                                 |
 
 Keyboard handling is local to grips. On a native button, Space picks or activates the selected grip on key release. Text editing, composition and shortcuts with Ctrl, Alt or Meta stay with the app. Each list has one roving tab stop. Disabled grips and structural rows without a grip are skipped. The grip's `aria-pressed` reflects explicit picks. Starting another list's pick interrupts the first. Supply `getLabel` for announcements and override individual `messages` formatters as needed.
 
@@ -95,32 +103,32 @@ Pass `scrollContainer` as a getter for the actual scrollable element. Omit it fo
 
 Set `orientation: 'horizontal'` for a left-to-right strip. Supply `viewportBounds: () => ({ start, end })` in viewport CSS pixels to exclude overlays such as a pinned column. Use left and right coordinates for horizontal movement and top and bottom for vertical movement. Oversized selections are clipped to the visible span.
 
-Register mounted rows in logical order. One axis is measured at a time. Keep application transforms and animations on a child if they need to keep running during a move. The controller uses the row's inline transform, opacity and transition during preview, restores the previous values and respects reduced motion. The ghost is a visual clone outside the list. Inherited custom properties, measured column widths and layout styles are mirrored. Style the ghost using a selector that can match under `body`. Keep controls on the real list.
+Register mounted rows in logical order. One axis is measured at a time. Keep application transforms and animations on a child if they need to keep running during a move. The controller uses the row's inline transform, opacity and transition during preview, restores the previous values and respects reduced motion. The ghost is a visual clone outside the list. The clone mirrors local custom properties, measured column widths and layout styles. Style the ghost using a selector that can match under `body`. Custom properties set on the ghost take precedence over inherited list values. Keep controls on the real list.
 
 ## Controller API
 
 `createPickPlace({ items, getKey, onReorder, ...options })` accepts item and scroll accessors, `getLabel`, `orientation`, `viewportBounds`, `messages` and a reactive `disabled` getter.
 
-| Members | Use |
-| --- | --- |
-| `item(key)`, `handle(key)` | Row ref and grip props. |
-| `status()`, `pickedKey()`, `pickedKeys()` | Idle, picking or pending state and explicit selection. |
-| `destination()`, `destinationCount()` | Zero-based destination during a pick and the number of legal positions. |
-| `pick(key)`, `togglePick(key)` | Begin or change a selection. A false return means the request could not start. |
-| `moveDestination(delta)`, `setDestination(index)` | Navigate by relative or absolute slot index. |
-| `previewKeys()` | Proposed key order for ancillary displays. |
-| `place()`, `cancel()` | Commit or discard. An unchanged order does not call `onReorder`. |
-| `error()`, `clearError()` | Inspect and dismiss duplicate-key or reorder errors. |
+| Members                                           | Use                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `item(key)`, `handle(key)`                        | Row ref and grip props.                                                        |
+| `status()`, `pickedKey()`, `pickedKeys()`         | Idle, picking or pending state and explicit selection.                         |
+| `destination()`, `destinationCount()`             | Zero-based destination during a pick and the number of legal positions.        |
+| `pick(key)`, `togglePick(key)`                    | Begin or change a selection. A false return means the request could not start. |
+| `moveDestination(delta)`, `setDestination(index)` | Navigate by relative or absolute slot index.                                   |
+| `previewKeys()`                                   | Proposed key order for ancillary displays.                                     |
+| `place()`, `cancel()`                             | Commit or discard. An unchanged order does not call `onReorder`.               |
+| `error()`, `clearError()`                         | Inspect and dismiss duplicate-key or reorder errors.                           |
 
 The operation has `key`, `fromIndex`, `toIndex`, `keysMoved`, `fromIndexes`, `keys` and `items`. The latter two are complete post-move sequences. Return a promise to keep the controller pending. Update the canonical list on success. On rejection the controller clears the preview, reports the cause and restores the prior view if the model is unchanged. The controller cannot undo a write already made by the caller. External order or membership changes during a pick interrupt it.
 
 For a data source that acknowledges saves later, `createPlacedOrder(rows, getKey)` can supply the rendered order and let users start a second move immediately.
 
 ```ts
-const order = createPlacedOrder(rows, row => row.id)
+const order = createPlacedOrder(rows, (row) => row.id)
 const move = createPickPlace({
   items: order.ordered,
-  getKey: row => row.id,
+  getKey: (row) => row.id,
   onReorder(op) {
     order.place(op.keys, () => persist(op.keys))
   },
@@ -146,20 +154,20 @@ import '@infinity-hospitality/pick-place/styles.css'
 
 Pass `items` and `getKey` to `PickPlaceList`, or `entries` and optional `maxDepth` to `GroupedPickPlaceList`. Pass arrays as reactive props and use a child function `(item, index) => JSX.Element` with accessors. Both accept `onReorder`, `getLabel`, `disabled`, `scrollContainer`, `orientation`, `viewportBounds`, `controllerRef`, `class`, `labels` and `messages`. The CSS import is optional for either component.
 
-| Attribute | Meaning |
-| --- | --- |
-| `data-pick-place="source"` or `"displaced"` | Hidden source or an offset row. |
-| `data-pick-place="ghost"`, `data-pick-place-active` | Floating clone and explicit picked state for pointer and keyboard. |
-| `data-pick-place-focus` | A selected grip has focus. |
-| `data-pick-place-handle` | Real grip, with value `active` while selected. |
-| `data-pick-place-depth`, `data-pick-place-destination` | Group destination depth and label on the ghost. |
-| `data-pick-place-drop-group` | Destination group header. |
-| `data-pick-place-status` | Controller's polite live region. |
+| Attribute                                              | Meaning                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------ |
+| `data-pick-place="source"` or `"displaced"`            | Hidden source or an offset row.                                    |
+| `data-pick-place="ghost"`, `data-pick-place-active`    | Floating clone and explicit picked state for pointer and keyboard. |
+| `data-pick-place-focus`                                | A selected grip has focus.                                         |
+| `data-pick-place-handle`                               | Real grip, with value `active` while selected.                     |
+| `data-pick-place-depth`, `data-pick-place-destination` | Group destination depth and label on the ghost.                    |
+| `data-pick-place-drop-group`                           | Destination group header.                                          |
+| `data-pick-place-status`                               | Controller's polite live region.                                   |
 
 Use `--pick-place-duration`, `--pick-place-easing` and `--pick-place-z` to configure transitions and layering. The optional CSS uses `--pick-place-focus-ring` and `--pick-place-depth`. For example, the following styles are enough to make the current group visible without importing the stylesheet.
 
 ```css
-[data-pick-place="ghost"][data-pick-place-active] {
+[data-pick-place='ghost'][data-pick-place-active] {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
@@ -169,6 +177,8 @@ Use `--pick-place-duration`, `--pick-place-easing` and `--pick-place-z` to confi
 ```
 
 ## Local verification
+
+See the [0.2.0 verification report](https://github.com/jcbbge/pick-place/blob/main/verification/0.2.0.md) for the tested archive digest, fixture counts and reproduction commands. The report covers the archive independently of registry availability.
 
 Use Node 22.12+ and Bun 1.3.14. Install the locked development dependencies and Chrome. Browser checks use the Chrome channel or `CHROME_PATH`. [Bombadil](https://antithesishq.github.io/bombadil/browser/2.1-installation.html) is installed locally as a development dependency and uses its own browser discovery.
 

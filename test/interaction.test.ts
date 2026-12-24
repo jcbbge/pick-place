@@ -247,6 +247,22 @@ test('focus appearance belongs to the consumer and ghost controls do not duplica
   expect(first.row.style.getPropertyValue('--local')).toBe('23px')
 })
 
+test('a consumer ghost style overrides a scoped property without copying global defaults', () => {
+  const { rows, press } = setup()
+  const sheet = document.createElement('style')
+  sheet.textContent =
+    'body { --global-ring: blue } [data-pick-place="ghost"] { --local-ring: gold }'
+  document.body.append(sheet)
+  rows[0]!.row.style.setProperty('--local-ring', 'purple')
+  rows[0]!.row.style.setProperty('--spacing', '15px')
+  press(0, 'Enter')
+  const ghost = document.querySelector<HTMLElement>('[data-pick-place=ghost]')!
+  expect(ghost.style.getPropertyValue('--global-ring')).toBe('')
+  expect(getComputedStyle(ghost).getPropertyValue('--local-ring').trim()).toBe('gold')
+  expect(getComputedStyle(ghost).getPropertyValue('--spacing').trim()).toBe('15px')
+  press(0, 'Escape')
+})
+
 test('a save rejection rolls back the preview and a pending pick cannot commit twice', async () => {
   const save = Promise.withResolvers<void>()
   const { pp, press, operations, rows } = setup({ reorder: () => save.promise })

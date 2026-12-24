@@ -172,6 +172,44 @@ try {
   )
   console.log('Sibling insertion preserved the original destination')
 
+  await load('flat-unequal')
+  await page.addStyleTag({
+    content: `
+      :root { --pick-place-focus-ring: 2px solid Highlight; }
+      [data-port] { --limited: 27px; --local-choice: source }
+      [data-pick-place=ghost][data-pick-place-active] {
+        --pick-place-focus-ring: 3px solid rgb(196, 164, 122);
+        --local-choice: ghost;
+        outline: var(--pick-place-focus-ring);
+      }
+      @media (max-width: 640px) {
+        [data-port] { --limited: initial }
+        [data-pick-place=ghost][data-pick-place-active] { --local-choice: narrow }
+      }
+    `,
+  })
+  const tokenState = () =>
+    ghost.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [
+        style.outlineColor,
+        style.outlineWidth,
+        style.getPropertyValue('--local-choice').trim(),
+        style.getPropertyValue('--limited').trim(),
+      ]
+    })
+  await grips.first().click()
+  assert.deepEqual(await tokenState(), ['rgb(196, 164, 122)', '3px', 'ghost', '27px'])
+  await page.keyboard.press('Escape')
+  await grips.first().press('Enter')
+  assert.deepEqual(await tokenState(), ['rgb(196, 164, 122)', '3px', 'ghost', '27px'])
+  await page.setViewportSize({ width: 620, height: 740 })
+  await clean()
+  assert.deepEqual(await tokenState(), ['rgb(196, 164, 122)', '3px', 'narrow', ''])
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 1108, height: 778 })
+  console.log('Explicit ghost styles won over inherited defaults and stale scoped tokens cleared')
+
   const compare = async () => {
     const layout = (root) => {
       const row = root.querySelector('[data-row]')

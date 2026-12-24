@@ -156,20 +156,30 @@ export function createGhost(elements: HTMLElement[], horizontal = false): HTMLDi
     })
   }
   gripMirrors.set(root, grips)
+  const mirrored = new Map<string, string>()
   syncers.set(root, () => {
     const source = elements[0]
     if (!source) return
-    const style = getComputedStyle(source)
-    for (const name of Array.from(style)) {
-      if (name.startsWith('--')) root.style.setProperty(name, style.getPropertyValue(name))
+    for (const [name, value] of mirrored) {
+      if (root.style.getPropertyValue(name) === value) root.style.removeProperty(name)
     }
+    mirrored.clear()
+    const style = getComputedStyle(source)
+    const inherited = getComputedStyle(document.body)
+    const authored = getComputedStyle(root)
+    for (const name of Array.from(style)) {
+      if (!name.startsWith('--')) continue
+      const value = style.getPropertyValue(name)
+      const base = inherited.getPropertyValue(name)
+      if (value !== base && authored.getPropertyValue(name) === base) mirrored.set(name, value)
+    }
+    for (const [name, value] of mirrored) root.style.setProperty(name, value)
     for (const run of sync) run()
     const width = horizontal
       ? elements.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0)
       : Math.max(...elements.map((el) => el.getBoundingClientRect().width))
     root.style.width = px(width)
   })
-  syncGhost(root)
   return root
 }
 
@@ -205,5 +215,6 @@ export function mountGhost(rows: HTMLElement[], horizontal: boolean) {
   ghost.style.left = px(rect.left)
   ghost.style.top = px(rect.top)
   document.body.append(ghost)
+  syncGhost(ghost)
   return ghost
 }
