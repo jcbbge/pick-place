@@ -1,0 +1,451 @@
+[
+  {
+    "name": "flat-unequal",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 1652,
+    "mounted": 1652,
+    "picking": 1152,
+    "multi": 139,
+    "pending": 0,
+    "moved": 524,
+    "violations": 0,
+    "actions": {
+      "Scroll": 324,
+      "Click": 776,
+      "PressKey": 293,
+      "Custom": 104,
+      "SetViewport": 82,
+      "Wait": 71,
+      "TypeText": 1
+    },
+    "results": {
+      "ready": 1,
+      "placed": 1
+    },
+    "activity": {
+      "banner": 29,
+      "overflow": 219,
+      "animatedFrames": 954,
+      "cancel": 74,
+      "body": 123
+    },
+    "saves": {
+      "placed": 98,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "grouped-flat",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 1758,
+    "mounted": 1758,
+    "picking": 1216,
+    "multi": 159,
+    "pending": 0,
+    "moved": 574,
+    "violations": 0,
+    "actions": {
+      "SetViewport": 91,
+      "Click": 827,
+      "Scroll": 357,
+      "PressKey": 320,
+      "Custom": 90,
+      "Wait": 72
+    },
+    "results": {
+      "ready": 1,
+      "placed": 1
+    },
+    "activity": {
+      "overflow": 235,
+      "animatedFrames": 997,
+      "body": 106,
+      "cancel": 69,
+      "banner": 50
+    },
+    "saves": {
+      "placed": 103,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "grouped-nested",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 2394,
+    "mounted": 2394,
+    "picking": 1633,
+    "multi": 182,
+    "pending": 0,
+    "moved": 722,
+    "violations": 0,
+    "actions": {
+      "Click": 1104,
+      "PressKey": 461,
+      "Scroll": 467,
+      "Wait": 93,
+      "SetViewport": 127,
+      "Custom": 140,
+      "TypeText": 1
+    },
+    "results": {
+      "ready": 1,
+      "placed": 1
+    },
+    "activity": {
+      "overflow": 287,
+      "animatedFrames": 1565,
+      "body": 164,
+      "banner": 60,
+      "cancel": 91
+    },
+    "saves": {
+      "placed": 130,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "bounded-in-page",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 2837,
+    "mounted": 2837,
+    "picking": 1369,
+    "multi": 153,
+    "pending": 0,
+    "moved": 511,
+    "violations": 0,
+    "actions": {
+      "SetViewport": 241,
+      "Scroll": 653,
+      "Click": 971,
+      "TypeText": 32,
+      "PressKey": 567,
+      "Wait": 162,
+      "Custom": 210
+    },
+    "results": {
+      "ready": 1,
+      "placed": 1
+    },
+    "activity": {
+      "outer": 71,
+      "animatedFrames": 1240,
+      "overflow": 215,
+      "body": 121,
+      "cancel": 98,
+      "banner": 8
+    },
+    "saves": {
+      "placed": 124,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "horizontal",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 2869,
+    "mounted": 2869,
+    "picking": 1876,
+    "multi": 160,
+    "pending": 0,
+    "moved": 740,
+    "violations": 0,
+    "actions": {
+      "Click": 1374,
+      "PressKey": 512,
+      "Scroll": 566,
+      "Custom": 163,
+      "Wait": 104,
+      "SetViewport": 148,
+      "TypeText": 1
+    },
+    "results": {
+      "ready": 1,
+      "placed": 1
+    },
+    "activity": {
+      "animatedFrames": 1971,
+      "overflow": 369,
+      "body": 217,
+      "cancel": 112,
+      "banner": 70
+    },
+    "saves": {
+      "placed": 150,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "multi-select",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 2357,
+    "mounted": 2357,
+    "picking": 1777,
+    "multi": 102,
+    "pending": 0,
+    "moved": 511,
+    "violations": 0,
+    "actions": {
+      "Scroll": 465,
+      "SetViewport": 133,
+      "Click": 1168,
+      "PressKey": 361,
+      "Wait": 96,
+      "Custom": 133
+    },
+    "results": {
+      "ready": 2,
+      "placed": 2
+    },
+    "activity": {
+      "animatedFrames": 1280,
+      "overflow": 121,
+      "banner": 50,
+      "body": 193,
+      "cancel": 78,
+      "short": 67
+    },
+    "saves": {
+      "placed": 74,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "async-chaos",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 2388,
+    "mounted": 2388,
+    "picking": 1452,
+    "multi": 220,
+    "pending": 233,
+    "moved": 691,
+    "violations": 0,
+    "actions": {
+      "Click": 1098,
+      "Scroll": 520,
+      "SetViewport": 123,
+      "PressKey": 397,
+      "Custom": 142,
+      "Wait": 104,
+      "TypeText": 3
+    },
+    "results": {
+      "ready": 1,
+      "pending": 63,
+      "placed": 42,
+      "rejected": 52,
+      "external": 52
+    },
+    "activity": {
+      "overflow": 295,
+      "animatedFrames": 1364,
+      "cancel": 52,
+      "interruption": 46,
+      "body": 125,
+      "banner": 26
+    },
+    "saves": {
+      "placed": 47,
+      "rejected": 64
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "table-multirow",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 2088,
+    "mounted": 2088,
+    "picking": 1425,
+    "multi": 181,
+    "pending": 0,
+    "moved": 637,
+    "violations": 0,
+    "actions": {
+      "Click": 974,
+      "PressKey": 380,
+      "Scroll": 425,
+      "SetViewport": 102,
+      "Custom": 131,
+      "Wait": 75
+    },
+    "results": {
+      "ready": 1,
+      "placed": 1
+    },
+    "activity": {
+      "overflow": 278,
+      "cancel": 76,
+      "animatedFrames": 1224,
+      "body": 135,
+      "banner": 58
+    },
+    "saves": {
+      "placed": 137,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "two-lists",
+    "time": "180s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.0",
+    "states": 2717,
+    "mounted": 2717,
+    "picking": 1968,
+    "multi": 135,
+    "pending": 0,
+    "moved": 624,
+    "violations": 0,
+    "actions": {
+      "Click": 1208,
+      "PressKey": 502,
+      "Scroll": 545,
+      "SetViewport": 161,
+      "Custom": 183,
+      "Wait": 117
+    },
+    "results": {
+      "ready": 2,
+      "placed": 2
+    },
+    "activity": {
+      "animatedFrames": 1696,
+      "overflow": 155,
+      "body": 213,
+      "short": 52,
+      "cancel": 88,
+      "banner": 48
+    },
+    "saves": {
+      "placed": 102,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "bounded-in-page",
+    "time": "600s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.6",
+    "states": 9459,
+    "mounted": 9459,
+    "picking": 4701,
+    "multi": 513,
+    "pending": 0,
+    "moved": 1707,
+    "violations": 0,
+    "actions": {
+      "Scroll": 2363,
+      "Wait": 520,
+      "SetViewport": 744,
+      "Click": 3274,
+      "PressKey": 1844,
+      "Custom": 594,
+      "TypeText": 119
+    },
+    "results": {
+      "ready": 1,
+      "placed": 1
+    },
+    "activity": {
+      "overflow": 788,
+      "outer": 267,
+      "animatedFrames": 4258,
+      "body": 415,
+      "banner": 55,
+      "cancel": 339
+    },
+    "saves": {
+      "placed": 418,
+      "rejected": 0
+    },
+    "gaps": [],
+    "ok": true
+  },
+  {
+    "name": "async-chaos",
+    "time": "120s",
+    "code": 0,
+    "archiveSha256": "ec0f9d4d6bfddbb4b33e29598f2b14b36069458b953719dbc08bbab4ac05bef1",
+    "solidPeer": "2.0.6",
+    "states": 2179,
+    "mounted": 2179,
+    "picking": 1258,
+    "multi": 197,
+    "pending": 322,
+    "moved": 587,
+    "violations": 0,
+    "actions": {
+      "Scroll": 430,
+      "Click": 986,
+      "Custom": 151,
+      "PressKey": 398,
+      "Wait": 87,
+      "SetViewport": 125,
+      "TypeText": 1
+    },
+    "results": {
+      "ready": 1,
+      "pending": 61,
+      "placed": 35,
+      "external": 44,
+      "rejected": 54
+    },
+    "activity": {
+      "overflow": 236,
+      "animatedFrames": 1193,
+      "body": 126,
+      "interruption": 39,
+      "cancel": 50,
+      "banner": 28,
+      "short": 1
+    },
+    "saves": {
+      "placed": 38,
+      "rejected": 64
+    },
+    "gaps": [],
+    "ok": true
+  }
+]
