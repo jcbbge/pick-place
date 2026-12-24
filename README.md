@@ -6,17 +6,13 @@ The root export is a headless Solid 2.0 controller. It manages selection, focus,
 
 ## Installation
 
-The source is public at [jcbbge/pick-place](https://github.com/jcbbge/pick-place). The release target is a private package on GitHub Packages. Use an account authorized for the organization and [authenticate with the registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry). Keep credentials in your user configuration or CI secret store.
-
-After publication, add this scope mapping to the consuming project’s `.npmrc` and install the pinned version.
-
-```ini
-@infinity-hospitality:registry=https://npm.pkg.github.com
-```
+Install the [v0.2.0 release](https://github.com/jcbbge/pick-place/tree/v0.2.0) directly from this public GitHub repository. The command pins the full commit so everyone gets the same files.
 
 ```sh
-bun add --exact @infinity-hospitality/pick-place@0.2.0
+bun add '@infinity-hospitality/pick-place@github:jcbbge/pick-place#596b0150200dfd5af309a6f541359a4cc90025f7'
 ```
+
+The release commit includes the compiled JavaScript, type declarations, JSX and optional stylesheet. The scoped name is the import path. No npm registry login or local library build is needed. Commit your lockfile and use `bun install --frozen-lockfile` for later installs.
 
 Use matching `2.0.x` releases of `solid-js`, `@solidjs/signals` and `@solidjs/web`. Keep one instance of each in the app. The supported peer range is `~2.0.0`. The package is ESM. The root import works on the server. The `/list` subpath ships preserved JSX under the `solid` export condition for a Solid 2 compiler, including SSR builds.
 
@@ -178,7 +174,7 @@ Use `--pick-place-duration`, `--pick-place-easing` and `--pick-place-z` to confi
 
 ## Local verification
 
-See the [0.2.0 verification report](https://github.com/jcbbge/pick-place/blob/main/verification/0.2.0.md) for the tested archive digest, fixture counts and reproduction commands. The report covers the archive independently of registry availability.
+See the [0.2.0 verification report](https://github.com/jcbbge/pick-place/blob/main/verification/0.2.0.md) for the tested archive digest, fixture counts and reproduction commands. The tagged source includes the 43 files in that archive. The install command above uses the release commit directly.
 
 Use Node 22.12+ and Bun 1.3.14. Install the locked development dependencies and Chrome. Browser checks use the Chrome channel or `CHROME_PATH`. [Bombadil](https://antithesishq.github.io/bombadil/browser/2.1-installation.html) is installed locally as a development dependency and uses its own browser discovery.
 
