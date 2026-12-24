@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.tgz
+bombadil-results/
+.DS_Store

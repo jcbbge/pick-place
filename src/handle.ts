@@ -1,0 +1,132 @@
+import { createMemo, createSignal, onCleanup, untrack } from 'solid-js'
+import type { PickPlaceHandleProps, PickPlaceStatus } from './types.js'
+
+interface HandleHost<K> {
+  keys: () => K[]
+  status: () => PickPlaceStatus
+  selected: (key: K) => boolean
+  pressed: (key: K) => boolean
+  handles: Map<K, HTMLElement>
+  horizontal: boolean
+  pick: (key: K) => boolean
+  togglePick: (key: K) => boolean
+  place: () => void
+  cancel: () => void
+  chooseRow: (key: K) => void
+  focus: (key: K) => void
+  reveal: (key: K) => void
+  moveDestination: (delta: number) => void
+}
+
+export function createHandles<K>(host: HandleHost<K>): (key: K) => PickPlaceHandleProps {
+  const [stop, setStop] = createSignal<{ key: K; index: number }>()
+  const disabled = (key: K) => {
+    const button = host.handles.get(key)
+    return (
+      !!button &&
+      (button.hasAttribute('disabled') || button.getAttribute('aria-disabled') === 'true')
+    )
+  }
+  const [revision, invalidate] = createSignal(0)
+  const changed = () => invalidate((n) => n + 1)
+  const attributes =
+    typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(changed)
+  onCleanup(() => attributes?.disconnect())
+  const tabStop = createMemo(() => {
+    revision()
+    const keys = host.keys()
+    const last = stop()
+    if (last && keys.includes(last.key) && !disabled(last.key)) return last.key
+    const candidate = keys[Math.min(last?.index ?? 0, keys.length - 1)]
+    return candidate !== undefined && !disabled(candidate)
+      ? candidate
+      : keys.find((key) => !disabled(key))
+  })
+
+  function moveFocus(from: K, delta: number) {
+    const keys = host.keys()
+    const current = keys.indexOf(from)
+    if (current < 0 || !keys.length) return
+    let index = Math.min(keys.length - 1, Math.max(0, current + delta))
+    const step = Math.abs(delta) > 1 ? -Math.sign(delta) : Math.sign(delta)
+    for (; index >= 0 && index < keys.length && index !== current; index += step) {
+      const key = keys[index]!
+      const el = host.handles.get(key)
+      if (!el?.isConnected || disabled(key)) continue
+      el.focus({ preventScroll: true })
+      host.reveal(key)
+      return
+    }
+  }
+
+  return (key) => ({
+    onClick: (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || disabled(key)) return
+      const status = host.status()
+      if (status === 'pending') return
+      host.handles.get(key)?.focus({ preventScroll: true })
+      if (status === 'idle') host.pick(key)
+      else if (host.selected(key)) host.place()
+      else host.chooseRow(key)
+    },
+    onKeyDown: (event) => {
+      const target = event.target as HTMLElement | null
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        disabled(key) ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')
+      )
+        return
+      const status = host.status()
+      const value = event.key
+      if (value === 'Enter' || value === ' ') {
+        event.preventDefault()
+        if (event.repeat || status === 'pending') return
+        if (event.shiftKey && value === 'Enter') host.togglePick(key)
+        else if (status === 'idle') host.pick(key)
+        else host.place()
+        return
+      }
+      if (status === 'pending') return
+      if (status === 'picking' && value === 'Escape') {
+        event.preventDefault()
+        host.cancel()
+        return
+      }
+      const lower = value.toLowerCase()
+      let step: number
+      if (value === (host.horizontal ? 'ArrowLeft' : 'ArrowUp') || lower === 'k') step = -1
+      else if (value === (host.horizontal ? 'ArrowRight' : 'ArrowDown') || lower === 'j') step = 1
+      else if (value === 'Home' || value === 'End')
+        step = value === 'Home' ? -Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER
+      else return
+      if (event.shiftKey && status === 'idle') return
+      event.preventDefault()
+      if (status === 'picking' && !event.shiftKey) host.moveDestination(step)
+      else moveFocus(key, step)
+    },
+    onFocus: () => {
+      setStop({ key, index: untrack(host.keys).indexOf(key) })
+      host.focus(key)
+    },
+    get tabindex() {
+      return tabStop() === key ? 0 : -1
+    },
+    get 'aria-pressed'() {
+      return host.pressed(key) ? 'true' : 'false'
+    },
+    get 'data-pick-place-handle'() {
+      return host.pressed(key) ? 'active' : ''
+    },
+    ref: (el) => {
+      const before = disabled(key)
+      host.handles.set(key, el)
+      attributes?.observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] })
+      if (disabled(key) !== before) changed()
+    },
+  })
+}

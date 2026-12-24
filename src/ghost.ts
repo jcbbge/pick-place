@@ -1,0 +1,209 @@
+import { unionRect } from './geometry.js'
+
+const px = (number: number) => number + 'px'
+const syncers = new WeakMap<HTMLElement, () => void>()
+const gripMirrors = new WeakMap<HTMLElement, HTMLElement[]>()
+const layout = [
+  'display',
+  'box-sizing',
+  'grid-template-columns',
+  'grid-template-rows',
+  'grid-auto-flow',
+  'align-items',
+  'justify-content',
+  'align-self',
+  'justify-self',
+  'flex-direction',
+  'flex-wrap',
+  'row-gap',
+  'column-gap',
+  'padding-top',
+  'padding-right',
+  'padding-bottom',
+  'padding-left',
+  'font-family',
+  'font-weight',
+  'font-size',
+  'font-style',
+  'letter-spacing',
+  'line-height',
+  'white-space',
+  'text-align',
+  'direction',
+  'writing-mode',
+  'text-transform',
+  'color',
+]
+
+function strip(root: HTMLElement, grips: HTMLElement[]) {
+  for (const el of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
+    if (el.hasAttribute('data-pick-place-handle')) grips.push(el)
+    for (const name of [
+      'id',
+      'name',
+      'form',
+      'for',
+      'autofocus',
+      'tabindex',
+      'aria-pressed',
+      'data-pick-place-handle',
+      'data-pick-place',
+      'data-pick-place-drop-group',
+      'data-pick-place-active',
+    ]) {
+      el.removeAttribute(name)
+    }
+  }
+}
+
+function mirrorLayout(source: HTMLElement, clone: HTMLElement) {
+  const style = getComputedStyle(source)
+  for (const name of layout) clone.style.setProperty(name, style.getPropertyValue(name))
+  if (source.hasAttribute('data-pick-place-handle')) {
+    for (const name of [
+      'width',
+      'height',
+      'min-width',
+      'min-height',
+      'max-width',
+      'max-height',
+      'margin-top',
+      'margin-right',
+      'margin-bottom',
+      'margin-left',
+      'border-top',
+      'border-right',
+      'border-bottom',
+      'border-left',
+      'border-radius',
+      'background-color',
+      'align-content',
+      'justify-items',
+    ])
+      clone.style.setProperty(name, style.getPropertyValue(name))
+  }
+}
+
+export function createGhost(elements: HTMLElement[], horizontal = false): HTMLDivElement {
+  const root = document.createElement('div')
+  const grips: HTMLElement[] = []
+  root.dataset.pickPlace = 'ghost'
+  root.dataset.pickPlaceActive = ''
+  root.setAttribute('aria-hidden', 'true')
+  root.setAttribute('inert', '')
+  root.style.cssText =
+    'position:fixed;margin:0;pointer-events:none;box-sizing:border-box;overflow:clip;z-index:var(--pick-place-z,1000)'
+  if (horizontal) {
+    root.style.display = 'flex'
+    root.style.alignItems = 'flex-start'
+  }
+  const sync: Array<() => void> = []
+  let lastSection: HTMLElement | null = null
+  let sectionMirror: HTMLElement | undefined
+  for (const [index, el] of elements.entries()) {
+    const clone = el.cloneNode(true) as HTMLElement
+    strip(clone, grips)
+    const table = el.tagName === 'TR' ? el.closest('table') : null
+    const section = el.parentElement
+    if (section && table) {
+      if (lastSection !== section) {
+        const tableMirror = table.cloneNode(false) as HTMLTableElement
+        sectionMirror = section.cloneNode(false) as HTMLElement
+        strip(tableMirror, grips)
+        strip(sectionMirror, grips)
+        tableMirror.append(sectionMirror)
+        root.append(tableMirror)
+        lastSection = section
+        sync.push(() => {
+          const style = getComputedStyle(table)
+          tableMirror.style.tableLayout = 'fixed'
+          tableMirror.style.width = px(table.getBoundingClientRect().width)
+          tableMirror.style.borderSpacing = style.borderSpacing
+          tableMirror.style.borderCollapse = style.borderCollapse
+          tableMirror.style.margin = '0'
+        })
+      }
+      sectionMirror!.append(clone)
+      sync.push(() => {
+        for (const [i, cell] of Array.from(el.children).entries()) {
+          const copy = clone.children[i] as HTMLElement | undefined
+          if (!copy) continue
+          copy.style.boxSizing = 'border-box'
+          copy.style.width = px(cell.getBoundingClientRect().width)
+        }
+      })
+    } else {
+      lastSection = null
+      root.append(clone)
+      clone.style.margin = '0'
+      if (horizontal) clone.style.flex = 'none'
+    }
+    const children = Array.from(el.querySelectorAll<HTMLElement>('*'))
+    const mirrors = Array.from(clone.querySelectorAll<HTMLElement>('*'))
+    sync.push(() => {
+      const rect = el.getBoundingClientRect()
+      mirrorLayout(el, clone)
+      children.forEach((child, i) => {
+        if (child.isConnected && mirrors[i]) mirrorLayout(child, mirrors[i]!)
+      })
+      const previous = elements[index - 1]
+      if (!horizontal && !table && previous && el.previousElementSibling === previous) {
+        clone.style.marginTop = px(Math.max(0, rect.top - previous.getBoundingClientRect().bottom))
+      }
+      clone.style.boxSizing = 'border-box'
+      clone.style.width = px(rect.width)
+      clone.style.height = px(rect.height)
+    })
+  }
+  gripMirrors.set(root, grips)
+  syncers.set(root, () => {
+    const source = elements[0]
+    if (!source) return
+    const style = getComputedStyle(source)
+    for (const name of Array.from(style)) {
+      if (name.startsWith('--')) root.style.setProperty(name, style.getPropertyValue(name))
+    }
+    for (const run of sync) run()
+    const width = horizontal
+      ? elements.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0)
+      : Math.max(...elements.map((el) => el.getBoundingClientRect().width))
+    root.style.width = px(width)
+  })
+  syncGhost(root)
+  return root
+}
+
+export function syncGhost(ghost: HTMLElement) {
+  syncers.get(ghost)?.()
+}
+
+export function hitsGrip(ghost: HTMLElement, event: MouseEvent) {
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.detail < 1 ||
+    event.button !== 0
+  )
+    return false
+  const hit = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect()
+    return (
+      event.clientX >= r.left &&
+      event.clientX <= r.right &&
+      event.clientY >= r.top &&
+      event.clientY <= r.bottom
+    )
+  }
+  return hit(ghost) && !!gripMirrors.get(ghost)?.some(hit)
+}
+
+export function mountGhost(rows: HTMLElement[], horizontal: boolean) {
+  const rect = unionRect(rows)
+  const ghost = createGhost(rows, horizontal)
+  ghost.style.left = px(rect.left)
+  ghost.style.top = px(rect.top)
+  document.body.append(ghost)
+  return ghost
+}

@@ -1,0 +1,64 @@
+{
+  "name": "@infinity-hospitality/pick-place",
+  "version": "0.2.0",
+  "license": "UNLICENSED",
+  "description": "Headless pick, scroll and place interactions for Solid 2.0 with optional JSX lists.",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./list": {
+      "types": "./dist/list.d.ts",
+      "solid": "./dist/list.jsx"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && tsc -p fixtures && tsc -p bombadil && tsc -p example",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test --conditions=browser --conditions=development test/model.test.ts test/groups.test.ts test/navigation.test.ts test/placedOrder.test.ts test/disposal.test.ts test/geometry.test.ts test/interaction.test.ts test/optimistic.test.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/styles.css dist/styles.css",
+    "fixtures": "vite serve fixtures --config fixtures/vite.config.ts",
+    "example": "vite serve example --config example/vite.config.ts",
+    "consumer:check": "node scripts/consumer-check.mjs --browser",
+    "browser:check": "node scripts/parity-check.mjs && node scripts/layout-check.mjs && node scripts/touch-check.mjs && node scripts/examples-check.mjs",
+    "bombadil:controls": "node scripts/property-check.mjs",
+    "bombadil": "node scripts/bombadil.mjs"
+  },
+  "peerDependencies": {
+    "@solidjs/signals": "~2.0.0",
+    "@solidjs/web": "~2.0.0",
+    "solid-js": "~2.0.0"
+  },
+  "devDependencies": {
+    "@antithesishq/bombadil": "0.9.0",
+    "@happy-dom/global-registrator": "20.10.2",
+    "@solidjs/compiler": "2.0.0",
+    "@solidjs/signals": "2.0.0",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.0",
+    "bun-types": "1.3.14",
+    "happy-dom": "20.10.2",
+    "playwright-core": "1.66.1",
+    "prettier": "3.8.3",
+    "solid-js": "2.0.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  },
+  "packageManager": "bun@1.3.14",
+  "homepage": "https://github.com/jcbbge/pick-place#readme",
+  "bugs": "https://github.com/jcbbge/pick-place/issues"
+}
