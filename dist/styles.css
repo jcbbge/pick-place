@@ -1,0 +1,101 @@
+/* pick-place: optional plain CSS. Every rule hangs off a data attribute
+   the controller sets; nothing here is required for the behavior to work. */
+
+:root {
+  --pick-place-duration: 160ms;
+  --pick-place-easing: cubic-bezier(0.2, 0, 0, 1);
+  --pick-place-z: 1000;
+  --pick-place-focus-ring: 2px solid Highlight;
+}
+
+[data-pick-place='ghost'] {
+  background: Canvas;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  cursor: default;
+}
+
+[data-pick-place='ghost'][data-pick-place-active] {
+  outline: var(--pick-place-focus-ring);
+  outline-offset: -2px;
+}
+
+[data-pick-place='ghost'][data-pick-place-depth='1'] {
+  border-inline-start: 3px solid Highlight;
+}
+
+[data-pick-place='ghost'][data-pick-place-depth='2'] {
+  border-inline-start: 6px double Highlight;
+}
+
+[data-pick-place='displaced'] {
+  will-change: transform;
+}
+
+[data-pick-place-drop-group] {
+  outline: 1px solid Highlight;
+  outline-offset: -1px;
+}
+
+[data-pick-place-toolbar] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  color: CanvasText;
+  background: Canvas;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-top: 1px solid GrayText;
+}
+
+[data-pick-place-error] {
+  margin: 0.5rem 0;
+}
+
+[data-pick-place-row] {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding-inline-start: calc(var(--pick-place-depth, 0) * 1rem);
+}
+
+[data-pick-place-move] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: GrayText;
+  cursor: pointer;
+}
+
+[data-pick-place-move]:hover,
+[data-pick-place-move]:focus-visible {
+  color: CanvasText;
+}
+
+[data-pick-place-move]:focus-visible {
+  outline: var(--pick-place-focus-ring);
+  outline-offset: 1px;
+}
+
+[data-pick-place-move][aria-pressed='true'] {
+  color: Highlight;
+}
+
+[data-pick-place-row]:has(> [data-pick-place-move]:focus-visible) {
+  outline: 1px solid GrayText;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pick-place='ghost'],
+  [data-pick-place='displaced'] {
+    transition: none;
+  }
+}
