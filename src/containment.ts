@@ -76,7 +76,7 @@ function holdAnchors(container: HTMLElement) {
       !/(auto|scroll|hidden)/.test(getComputedStyle(el).overflowY)
     )
       continue
-    const stop = settleScroll(el)
+    const stop = settleScroll(el, container)
     if (stop) motion.push(stop)
     const state = anchors.get(el) ?? {
       restore: temporaryStyle(el, 'overflow-anchor', 'none'),

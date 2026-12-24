@@ -130,7 +130,10 @@ for (const horizontal of [false, true]) {
       press(0, 'j')
       press(0, ' ', { repeat: true })
       expect(operations).toHaveLength(0)
-      press(0, ' ')
+      expect(press(0, ' ')).toBe(false)
+      expect(operations).toHaveLength(0)
+      rows[0]!.button.click()
+      flush()
       expect(operations.map((op) => op.keys)).toEqual([['b', 'a', 'c', 'd']])
       expect(rows.filter((r) => r.handle.tabindex === 0)).toHaveLength(1)
     }
@@ -139,7 +142,10 @@ for (const horizontal of [false, true]) {
 
 test('ordinary input, shortcuts, composition and cancelled events are untouched', () => {
   const { rows, pp, press } = setup()
-  press(0, ' ')
+  expect(press(0, ' ')).toBe(false)
+  expect(pp.status()).toBe('idle')
+  rows[0]!.button.click()
+  flush()
   for (const mods of [
     { altKey: true },
     { metaKey: true },
@@ -160,6 +166,18 @@ test('ordinary input, shortcuts, composition and cancelled events are untouched'
   expect(pp.destination()).toBe(0)
   expect(press(0, 'Escape')).toBe(true)
   expect(pp.status()).toBe('idle')
+})
+
+test('Space on another grip after a shift move places instead of choosing that row', () => {
+  const { rows, pp, press, operations } = setup()
+  rows[0]!.button.focus()
+  press(0, 'Enter')
+  press(0, 'End')
+  press(0, 'J', { shiftKey: true })
+  expect(document.activeElement).toBe(rows[1]!.button)
+  expect(press(1, ' ')).toBe(true)
+  expect(pp.status()).toBe('idle')
+  expect(operations.map((op) => op.keys)).toEqual([['b', 'c', 'd', 'a']])
 })
 
 test('short-list wheel steps are contained, zoom is ignored and listeners are released', async () => {
@@ -288,6 +306,36 @@ test('a fractional wheel hit at the padding edge scrolls the list instead of its
   flush()
   expect(pp.destination()).toBe(2)
   expect(wheel(25, { clientX: 100, clientY: 58 })).toBe(false)
+})
+
+test('inner inputs do not release ongoing outer momentum, but an outer wheel takes over', () => {
+  const { pp, press, container, wheel } = setup({ overflow: true })
+  const outer = document.createElement('div')
+  outer.style.overflowY = 'auto'
+  const banner = document.createElement('button')
+  document.body.append(outer)
+  outer.append(banner, container)
+  const scroll = (top: number) => {
+    outer.scrollTop = top
+    outer.dispatchEvent(new Event('scroll'))
+  }
+  scroll(35)
+  press(0, 'Enter')
+  scroll(36)
+  expect(outer.scrollTop).toBe(35)
+  banner.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true }))
+  scroll(37)
+  expect(outer.scrollTop).toBe(35)
+  wheel(0, { deltaX: -145 })
+  scroll(38)
+  expect(outer.scrollTop).toBe(35)
+  press(0, 'j')
+  scroll(39)
+  expect(outer.scrollTop).toBe(35)
+  expect(pp.destination()).toBe(1)
+  banner.dispatchEvent(new WheelEvent('wheel', { deltaY: 22, bubbles: true }))
+  scroll(57)
+  expect(outer.scrollTop).toBe(57)
 })
 
 test('residual scroll before the first gesture keeps the ghost at the unmodified source', () => {

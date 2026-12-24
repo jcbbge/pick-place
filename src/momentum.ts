@@ -33,7 +33,7 @@ export function trackScrolls() {
   }
 }
 
-export function settleScroll(el: HTMLElement) {
+export function settleScroll(el: HTMLElement, owner: HTMLElement) {
   const page = el === document.scrollingElement
   const target = page ? window : el
   const previous = moving.get(page ? document : el)
@@ -46,12 +46,32 @@ export function settleScroll(el: HTMLElement) {
   const release = () => {
     cancelAnimationFrame(frame)
     window.removeEventListener('scroll', correct, true)
-    for (const name of inputs) window.removeEventListener(name, release, true)
+    for (const name of inputs) window.removeEventListener(name, takeOver, true)
+    window.removeEventListener('click', checkPosition)
   }
   const stable = () => {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(release)
+    })
+  }
+  const takeOver = (event: Event) => {
+    // A click on nearby controls or a gesture inside a child scroller does
+    // not transfer a pending compositor scroll back to an ancestor.
+    if (event.type === 'pointerdown' && event.target !== el && (event as PointerEvent).button === 0)
+      return
+    if (el !== owner && event.target instanceof Node && owner.contains(event.target)) {
+      if (
+        event.type !== 'keydown' ||
+        !['Tab', 'PageDown', 'PageUp'].includes((event as KeyboardEvent).key)
+      )
+        return
+    }
+    release()
+  }
+  const checkPosition = () => {
+    queueMicrotask(() => {
+      if (el.scrollTop !== top || el.scrollLeft !== left) release()
     })
   }
   const correct = (event: Event) => {
@@ -62,7 +82,8 @@ export function settleScroll(el: HTMLElement) {
   }
   window.addEventListener('scroll', correct, { capture: true, passive: true })
   for (const name of inputs)
-    window.addEventListener(name, release, { capture: true, passive: true })
+    window.addEventListener(name, takeOver, { capture: true, passive: true })
+  window.addEventListener('click', checkPosition, { passive: true })
   stable()
   return release
 }

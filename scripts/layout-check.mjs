@@ -61,6 +61,38 @@ try {
 
   await load('bounded-in-page')
   const outer = page.locator('[data-outer]')
+  await grips.first().focus()
+  const residualSteps = await outer.evaluate(async (el) => {
+    const port = el.querySelector('[data-port]')
+    const grip = document.activeElement
+    const banner = el.querySelector('[data-action=banner]')
+    const scroll = (top) => {
+      el.scrollTop = top
+      el.dispatchEvent(new Event('scroll'))
+      return el.scrollTop
+    }
+    const steps = [scroll(35)]
+    grip.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    )
+    await Promise.resolve()
+    steps.push(scroll(36))
+    banner.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    banner.click()
+    await Promise.resolve()
+    steps.push(scroll(37))
+    port.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaX: -145 }))
+    steps.push(scroll(38))
+    grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true, cancelable: true }))
+    steps.push(scroll(39))
+    banner.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: 22 }))
+    steps.push(scroll(57))
+    return steps
+  })
+  assert.deepEqual(residualSteps, [35, 35, 35, 35, 35, 57])
+  await clean()
+  console.log('Toolbar, wheel and keys preserved interrupted momentum until an outer gesture')
+  await load('bounded-in-page')
   await outer.evaluate((el) => {
     el.scrollTop = 120
   })

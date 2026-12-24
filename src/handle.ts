@@ -84,8 +84,19 @@ export function createHandles<K>(host: HandleHost<K>): (key: K) => PickPlaceHand
       const status = host.status()
       const value = event.key
       if (value === 'Enter' || value === ' ') {
+        if (event.repeat || status === 'pending') {
+          event.preventDefault()
+          return
+        }
+        // Native buttons activate on Space release. A different, unselected grip
+        // needs keyboard placement here because its pointer click chooses a row.
+        if (
+          value === ' ' &&
+          target?.tagName === 'BUTTON' &&
+          (status === 'idle' || host.selected(key))
+        )
+          return
         event.preventDefault()
-        if (event.repeat || status === 'pending') return
         if (event.shiftKey && value === 'Enter') host.togglePick(key)
         else if (status === 'idle') host.pick(key)
         else host.place()

@@ -87,7 +87,7 @@ Create a controller under a Solid owner. Use stable, unique string or number key
 | Shift + arrow or Shift + j / k while picking | Visit another grip without changing the destination. Use Shift + Enter to include or remove it. |
 | Escape on a grip or Cancel | Restore the original order and clear the preview. |
 
-Keyboard handling is local to grips. Text editing, composition and shortcuts with Ctrl, Alt or Meta stay with the app. Each list has one roving tab stop. The grip's `aria-pressed` reflects explicit picks. Starting another list's pick interrupts the first. Supply `getLabel` for announcements and override individual `messages` formatters as needed.
+Keyboard handling is local to grips. On a native button, Space picks or activates the selected grip on key release. Text editing, composition and shortcuts with Ctrl, Alt or Meta stay with the app. Each list has one roving tab stop. The grip's `aria-pressed` reflects explicit picks. Starting another list's pick interrupts the first. Supply `getLabel` for announcements and override individual `messages` formatters as needed.
 
 ## Scrolling and layout
 
